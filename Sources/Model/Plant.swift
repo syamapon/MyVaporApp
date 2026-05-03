@@ -112,24 +112,6 @@ final class PlantInfo: Model, Content {
     }
 }
 
-struct CreatePlantRequest: Content {
-    let id: String
-    let createdAt: String
-    let title: String?
-    let comment: String?
-    let category: String?
-}
-
-struct UpdatePlantRequest: Content {
-    let id: String
-    let createdAt: String
-    let title: String?
-    let comment: String?
-    let category: String?
-}
-
-
-
 
 /// 更新用植物個体データ
 struct UpdatePlant: Content  {

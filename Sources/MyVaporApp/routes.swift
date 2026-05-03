@@ -9,7 +9,7 @@ func routes(_ app: Application) throws {
         
         // IDを取得
         guard let id = req.parameters.get("id", as: String.self) else {
-            throw Abort(.badRequest, reason: "idが不正です")
+            throw Abort(.badRequest, reason: "　idが不正です")
         }
         
         // plantテーブルからロード
@@ -23,6 +23,21 @@ func routes(_ app: Application) throws {
         return photo
     }
     
+    app.get("plantInfo", ":title") { req async throws -> PlantInfo in
+        
+        guard let title = req.parameters.get("title", as: String.self) else {
+            throw Abort(.badRequest, reason: "titleが不正です")
+        }
+        
+        // title で検索（findではなくquery）
+        guard let plantInfo = try await PlantInfo.find(title, on: req.db)
+        else {
+            throw Abort(.notFound)
+        }
+        return plantInfo
+    }
+    
+    // DBに登録されたplant, plantInfoを取得する
     app.get("photos") { req async throws -> [Photo] in
         
         let plants = try await Plant.query(on: req.db).all()
@@ -44,76 +59,8 @@ func routes(_ app: Application) throws {
         
         return photos
     }
-    
-    app.put("photo", ":id") { req async throws -> Plant in
-        
-        // パラメータ(id)取得
-        guard let id = req.parameters.get("id", as: String.self) else {
-            throw Abort(.badRequest, reason: "idが不正です")
-        }
-        
-        // リクエストをデコード
-        let input = try req.content.decode(Photo.self)
-        
-        // 作成日の取得
-        //let cdate = getCreatedAt(from: input.plant.?.createdAt)
-        // 更新対象データの取得
-        guard let plant = try await Plant.find(id, on: req.db) else {
-            throw Abort(.notFound, reason: "対象データがありません")
-        }
-        
-        // 取得データの設定
-        /*
-         plant.title = input.title
-         plant.createdAt = cdate
-         plant.comment = input.comment
-         plant.category = input.category
-         
-         // データ更新
-         try await plant.update(on: req.db)
-         */
-        return plant
-    }
-    
-    
-    // IDを指定して、Plantを取得
-    app.get("plants", ":id") { req async throws -> Plant in
-        // パラメータ(id)取得
-        guard let id = req.parameters.get("id", as: String.self) else {
-            throw Abort(.badRequest, reason: "idが不正です")
-        }
-        
-        // 更新対象データの取得
-        guard let plant = try await Plant.find(id, on: req.db) else {
-            throw Abort(.notFound, reason: "対象データがありません")
-        }
-        return plant
-    }
-    
-    app.get("plants") { req async throws -> [Plant] in
-        let plants = try await Plant.query(on: req.db).all()
-        return plants
-    }
-    
-    app.get("plantsInfo") { req async throws -> [PlantInfo] in
-        var plantsInfo = try await PlantInfo.query(on: req.db).all()
-        
-        return plantsInfo
-    }
-    
-    app.get("plantsInfo", ":id") { req async throws -> PlantInfo in
-        // パラメータ(id)取得
-        guard let id = req.parameters.get("id", as: String.self) else {
-            throw Abort(.badRequest, reason: "idが不正です")
-        }
-        
-        // 更新対象データの取得
-        guard let plantInfo = try await PlantInfo.find(id, on: req.db) else {
-            throw Abort(.notFound, reason: "対象データがありません")
-        }
-        return plantInfo
-    }
-    
+
+    // plant, plantInfoをDBに登録・更新を行う
     app.post("photo") { req async throws -> UpdatePlantPhoto in
         
         // 入力データ取得
@@ -155,53 +102,9 @@ func routes(_ app: Application) throws {
             try await setPlantInfo.update(on: req.db)
         }
     
-        
-        
-        
         return input
     }
     
-    app.post("plants") { req async throws -> Plant in
-        
-        // リクエストをデコード
-        let input = try req.content.decode(CreatePlantRequest.self)
-        
-        // 作成日の取得
-        let cdate = getCreatedAt(from: input.createdAt)
-        
-        
-        let plant = Plant(id: input.id, title: input.title, createdAt: cdate, comment: input.comment, category: input.category)
-        try await plant.create(on: req.db)
-        return plant
-    }
-    
-    app.put("plants", ":id") { req async throws -> Plant in
-        
-        // パラメータ(id)取得
-        guard let id = req.parameters.get("id", as: String.self) else {
-            throw Abort(.badRequest, reason: "idが不正です")
-        }
-        
-        // リクエストをデコード
-        let input = try req.content.decode(UpdatePlantRequest.self)
-        
-        // 作成日の取得
-        let cdate = getCreatedAt(from: input.createdAt)
-        // 更新対象データの取得
-        guard let plant = try await Plant.find(id, on: req.db) else {
-            throw Abort(.notFound, reason: "対象データがありません")
-        }
-        
-        // 取得データの設定
-        plant.title = input.title
-        plant.createdAt = cdate
-        plant.comment = input.comment
-        plant.category = input.category
-        
-        // データ更新
-        try await plant.update(on: req.db)
-        return plant
-    }
 }
 
 /// 日付を文字列から取得
