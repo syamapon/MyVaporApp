@@ -1,10 +1,26 @@
 import Vapor
+import Fluent
+import FluentMySQLDriver
+import NIOSSL
 
-// configures your application
-public func configure(_ app: Application) async throws {
-    // uncomment to serve files from /Public folder
-    // app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory))
+public func configure(_ app: Application) throws {
+    var tls = TLSConfiguration.makeClientConfiguration()
+    tls.certificateVerification = .none
+    
+    app.databases.use(
+        .mysql(
+            hostname: "127.0.0.1",
+            port: 3306,
+            username: "shin",
+            password: "shin",
+            database: "plants",
+            tlsConfiguration: tls
+        ),
+        as: .mysql
+    )
 
-    // register routes
+    app.http.server.configuration.hostname = "0.0.0.0"
+    app.http.server.configuration.port = 8080
+    
     try routes(app)
 }
