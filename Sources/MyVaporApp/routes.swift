@@ -86,7 +86,9 @@ func routes(_ app: Application) throws {
         // plantInfoテーブルに登録
         var plantInfo = try await PlantInfo.find(input.updatePlantInfo?.id, on: req.db)
         if plantInfo == nil {
-            plantInfo = PlantInfo(id: input.updatePlantInfo?.id, aliasName: input.updatePlantInfo?.aliasName, kanjiName: input.updatePlantInfo?.kanjiName, url: input.updatePlantInfo?.url, wiki: input.updatePlantInfo?.wiki, family: input.updatePlantInfo?.family, bloomSeasons: nil, features: input.updatePlantInfo?.features, info: input.updatePlantInfo?.info)
+            plantInfo = PlantInfo(id: input.updatePlantInfo?.id, aliasName: input.updatePlantInfo?.aliasName, kanjiName: input.updatePlantInfo?.kanjiName,
+                                  url: input.updatePlantInfo?.url, wiki: input.updatePlantInfo?.wiki, family: input.updatePlantInfo?.family,
+                                  bloomSeasons: input.updatePlantInfo?.bloomSeansons, features: input.updatePlantInfo?.features, info: input.updatePlantInfo?.info)
             try await plantInfo!.create(on: req.db)
         }
         else {
@@ -98,6 +100,7 @@ func routes(_ app: Application) throws {
             setPlantInfo.family = input.updatePlantInfo?.family
             setPlantInfo.info = input.updatePlantInfo?.info
             setPlantInfo.features = input.updatePlantInfo?.features
+            setPlantInfo.bloomSeasons = input.updatePlantInfo?.bloomSeansons
             
             try await setPlantInfo.update(on: req.db)
         }
